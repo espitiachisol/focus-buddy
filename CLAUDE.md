@@ -21,7 +21,8 @@ beside the user. Owner: Sol (frontend engineer; prefers Traditional Chinese, cas
 
 ## Clips (src/config/clips.ts)
 - `idle`: weighted quiet loops (idle-main weight 6 is the default look).
-- `events`: mixed in every 18–38 s during focus, never the same twice in a row.
+- `events`: during focus, one plays after every idle clip (`IDLE_BETWEEN_EVENTS`, ~20 s on
+  average), never the same twice in a row. Unbuffered events still play (phones may not preload).
 - `breakStart`: plays once when a break begins.
 - Every clip should begin and end on the key-art frame so clips crossfade (350 ms) cleanly.
   Clips that end off-pose: re-generate with first+last frame, or use `--boomerang` / `--trim`.

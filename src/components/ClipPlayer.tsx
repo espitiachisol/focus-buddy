@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { CLIPS, CROSSFADE_MS, EVENT_GAP, allClipNames, clipUrl } from '../config/clips'
+import { CLIPS, CROSSFADE_MS, IDLE_BETWEEN_EVENTS, allClipNames, clipUrl } from '../config/clips'
 
 export type PlayerMode = 'home' | 'focus' | 'break'
 
@@ -20,7 +20,8 @@ function pickIdle() {
   return CLIPS.first
 }
 
-const nextGap = () => EVENT_GAP.min + Math.random() * (EVENT_GAP.max - EVENT_GAP.min)
+const { min, max } = IDLE_BETWEEN_EVENTS
+const idleRun = () => min + Math.floor(Math.random() * (max - min + 1))
 
 /**
  * Stacks every clip as a <video> and crossfades between them.
@@ -31,8 +32,8 @@ export function ClipPlayer({ mode, paused, breakToken }: Props) {
   const [current, setCurrent] = useState(CLIPS.first)
   const now = useRef(CLIPS.first)
   const switching = useRef(false)
-  const lastEventAt = useRef(0)
-  const gap = useRef(EVENT_GAP.min)
+  /** Idle clips still to play before the next event. */
+  const idleLeft = useRef(idleRun())
   const lastEvent = useRef('')
   const live = useRef({ mode, paused })
   useLayoutEffect(() => {
@@ -59,16 +60,19 @@ export function ClipPlayer({ mode, paused, breakToken }: Props) {
   }, [])
 
   const pickNext = useCallback(() => {
-    if (live.current.mode === 'focus' && Date.now() - lastEventAt.current > gap.current) {
-      const pool = CLIPS.events
-        .map((e) => e.name)
-        .filter((n) => n !== lastEvent.current && (videos.current[n]?.readyState ?? 0) >= 3)
-      if (pool.length) {
-        lastEventAt.current = Date.now()
-        gap.current = nextGap()
-        lastEvent.current = pool[Math.floor(Math.random() * pool.length)]
-        return lastEvent.current
+    if (live.current.mode === 'focus') {
+      if (idleLeft.current > 0) {
+        idleLeft.current -= 1
+        return pickIdle()
       }
+      const options = CLIPS.events.map((e) => e.name).filter((n) => n !== lastEvent.current)
+      // Prefer clips that are already buffered, but never skip the event: a phone may not have
+      // preloaded it yet, and the poster behind the videos covers the moment it takes to load.
+      const ready = options.filter((n) => (videos.current[n]?.readyState ?? 0) >= 3)
+      const pool = ready.length ? ready : options
+      idleLeft.current = idleRun()
+      lastEvent.current = pool[Math.floor(Math.random() * pool.length)]
+      return lastEvent.current
     }
     return pickIdle()
   }, [])
@@ -100,10 +104,7 @@ export function ClipPlayer({ mode, paused, breakToken }: Props) {
   }, [breakToken, cut])
 
   useEffect(() => {
-    if (mode === 'focus') {
-      lastEventAt.current = Date.now()
-      gap.current = nextGap()
-    }
+    if (mode === 'focus') idleLeft.current = idleRun()
     if (mode === 'home' && !idleNames.has(now.current)) cut(CLIPS.first)
   }, [mode, cut])
 

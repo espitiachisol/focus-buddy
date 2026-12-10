@@ -46,8 +46,11 @@ export const CLIPS: ClipConfig = {
   first: 'idle-main',
 }
 
-/** How long to wait between events during focus, in milliseconds. */
-export const EVENT_GAP = { min: 18_000, max: 38_000 }
+/**
+ * During focus, how many idle clips play between two events (picked at random, inclusive).
+ * With ~10 s clips: 1–1 ≈ an event every 20 s, 1–2 ≈ every 25 s, 0–1 ≈ every 15 s.
+ */
+export const IDLE_BETWEEN_EVENTS = { min: 1, max: 1 }
 
 /** Crossfade between clips, in milliseconds. Keep in sync with `.clip` in styles.css. */
 export const CROSSFADE_MS = 350
