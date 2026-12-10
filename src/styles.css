@@ -1,0 +1,263 @@
+/* Focus Buddy
+   One full page of a watercolor picture book: the painting fills the screen,
+   words sit quietly on the painted floor. */
+
+:root {
+  color-scheme: light;
+  --ink: #4a3522;
+  --soft: #7a5f45;
+  --chip: rgba(255, 248, 236, 0.72);
+  --accent: #d99a52;
+  --accent-ink: #3b2a16;
+  --accent-shadow: #a86f33;
+  --line: rgba(90, 60, 30, 0.18);
+  --crossfade: 350ms; /* keep in sync with CROSSFADE_MS in config/clips.ts */
+}
+
+* {
+  box-sizing: border-box;
+  min-width: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  background: #2b2f38;
+}
+
+body {
+  color: var(--ink);
+  font: 17px/1.6 Fredoka, system-ui, sans-serif;
+  overflow: hidden;
+}
+
+#root {
+  display: flex;
+  justify-content: center;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+/* The app is a phone-shaped column; on desktop it is centered. */
+.phone {
+  position: relative;
+  width: 100%;
+  max-width: 460px;
+  height: 100dvh;
+  overflow: hidden;
+  background: #cdb48f url('/poster.webp') 50% 50% / cover;
+}
+
+/* ---- clips ---- */
+.clips {
+  position: absolute;
+  inset: 0;
+}
+
+.clip {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity var(--crossfade) linear;
+}
+
+.clip.on {
+  opacity: 1;
+}
+
+/* ---- screens ---- */
+.screen {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.8s ease, visibility 0s 0.8s;
+}
+
+.screen.on {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.8s ease;
+}
+
+.floor {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  padding: 0 20px calc(env(safe-area-inset-bottom) + 4dvh);
+  text-align: center;
+  text-shadow: 0 1px 8px rgba(255, 240, 215, 0.7);
+}
+
+/* home */
+.home {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.meta,
+.toast {
+  margin: 0;
+  font-size: 15px;
+}
+
+.meta {
+  color: var(--soft);
+}
+
+.toast {
+  min-height: 1.5em;
+}
+
+.durations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+}
+
+.duration {
+  min-height: 44px;
+  min-width: 64px;
+  padding: 6px 14px;
+  border-radius: 99px;
+  border: 1.5px solid var(--line);
+  background: var(--chip);
+  font-weight: 500;
+  font-size: 16px;
+  color: var(--soft);
+  text-shadow: none;
+  backdrop-filter: blur(4px);
+}
+
+.duration[aria-checked='true'] {
+  border-color: var(--accent);
+  color: var(--ink);
+  background: rgba(255, 236, 206, 0.92);
+}
+
+.duration small {
+  font-size: 13px;
+}
+
+.start {
+  min-height: 56px;
+  min-width: 220px;
+  padding: 12px 28px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 18px;
+  font-weight: 600;
+  box-shadow: 0 5px 0 var(--accent-shadow);
+  text-shadow: none;
+}
+
+.start:active {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 var(--accent-shadow);
+}
+
+/* focus */
+.focus {
+  position: absolute;
+  inset: 0;
+  user-select: none;
+}
+
+.tap {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+}
+
+.clock {
+  pointer-events: none;
+  padding-bottom: calc(env(safe-area-inset-bottom) + 13dvh);
+}
+
+.label {
+  font-size: 15px;
+  color: var(--soft);
+  letter-spacing: 0.1em;
+}
+
+.time {
+  font-weight: 400;
+  font-size: clamp(68px, 23vw, 100px);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.03em;
+  margin-top: 4px;
+}
+
+.controls {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: calc(env(safe-area-inset-bottom) + 3dvh);
+  display: flex;
+  gap: 12px;
+  justify-content: center;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.4s;
+}
+
+.controls.show {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.controls button {
+  min-height: 44px;
+  min-width: 100px;
+  padding: 8px 18px;
+  border-radius: 99px;
+  border: 1.5px solid var(--line);
+  background: rgba(255, 248, 236, 0.85);
+  font-size: 15px;
+}
+
+.paused {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(env(safe-area-inset-top) + 18px);
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: #f3ece2;
+  opacity: 0;
+  transition: opacity 0.4s;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+
+.paused.on {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
